@@ -45,3 +45,8 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Generation
+
+- Analysis comes from one server function (`src/lib/dealroom.functions.ts`) that calls the Lovable AI Gateway and returns `{ ok: false }` on any failure; the browser then runs the built-in engine in `src/lib/dealroom/engine.ts`. Why: generation must never fail for a visitor.
+- Both paths return the same `Analysis` shape from `src/lib/dealroom/types.ts`; score and clause rules live in `src/lib/dealroom/risk.ts`, not in components.
