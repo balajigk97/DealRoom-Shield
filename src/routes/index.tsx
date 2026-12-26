@@ -1,21 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, FlaskConical, Loader2, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AuditPane } from "@/components/dealroom/AuditPane";
+import { BriefInput } from "@/components/dealroom/BriefInput";
 import { OnePager } from "@/components/dealroom/OnePager";
 import { ProposalPane } from "@/components/dealroom/ProposalPane";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { generateAnalysis } from "@/lib/dealroom.functions";
 import { buildLocalAnalysis } from "@/lib/dealroom/engine";
 import { proposalToText } from "@/lib/dealroom/format";
 import { effectiveRiskScore } from "@/lib/dealroom/risk";
-import { SAMPLE_INPUT } from "@/lib/dealroom/sample";
 import type { Analysis, GenerateInput } from "@/lib/dealroom/types";
 import { cn } from "@/lib/utils";
 
@@ -77,6 +76,7 @@ function Index() {
   const [activeIds, setActiveIds] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>("proposal");
   const [step, setStep] = useState(0);
+  const [fileReading, setFileReading] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const runAi = useServerFn(generateAnalysis);
 
@@ -163,30 +163,15 @@ function Index() {
             className="rounded-lg border border-border bg-card p-4 shadow-card sm:p-6"
             onSubmit={(e) => {
               e.preventDefault();
-              if (form.brief.trim() && !loading) mutation.mutate(form);
+              if (form.brief.trim() && !loading && !fileReading) mutation.mutate(form);
             }}
           >
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-              <Label htmlFor="brief" className="text-sm font-semibold">
-                Client brief, email or RFP notes
-              </Label>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="border-risk-medium/40 bg-risk-medium-soft font-semibold text-risk-medium hover:bg-risk-medium-soft/70 hover:text-risk-medium"
-                onClick={() => setForm(SAMPLE_INPUT)}
-              >
-                <FlaskConical /> Try Sample Data
-              </Button>
-            </div>
-            <Textarea
-              id="brief"
+            <BriefInput
               value={form.brief}
-              onChange={set("brief")}
-              placeholder="Paste the raw brief here — messy is fine."
-              className="mt-3 min-h-44 resize-y text-sm leading-relaxed"
-              maxLength={20000}
+              disabled={loading}
+              onChange={(brief) => setForm((f) => ({ ...f, brief }))}
+              onSample={() => setForm((f) => ({ ...f, consultant: "Northbeam Studio", budget: "$25,000", timeline: "" }))}
+              onBusyChange={setFileReading}
             />
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <div>
@@ -210,7 +195,7 @@ function Index() {
             </div>
             <div className="mt-5 grid gap-3 sm:flex sm:items-center sm:justify-between">
               <p className="text-xs text-muted-foreground">No sign-up. Nothing you paste is saved.</p>
-              <Button type="submit" size="lg" disabled={!form.brief.trim() || loading} className="font-semibold">
+              <Button type="submit" size="lg" disabled={!form.brief.trim() || loading || fileReading} className="font-semibold">
                 {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}
                 Generate Proposal &amp; Run Audit
               </Button>

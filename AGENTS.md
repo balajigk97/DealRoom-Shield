@@ -50,3 +50,6 @@ Common findings:
 
 - Analysis comes from one server function (`src/lib/dealroom.functions.ts`) that calls the Lovable AI Gateway and returns `{ ok: false }` on any failure; the browser then runs the built-in engine in `src/lib/dealroom/engine.ts`. Why: generation must never fail for a visitor.
 - Both paths return the same `Analysis` shape from `src/lib/dealroom/types.ts`; score and clause rules live in `src/lib/dealroom/risk.ts`, not in components.
+
+## Brief attachments
+- Keep document extraction and sample-file creation in browser event handlers with lazy imports; only image OCR uses a dedicated server function. Why: attachments stay temporary without requiring accounts or storage.
