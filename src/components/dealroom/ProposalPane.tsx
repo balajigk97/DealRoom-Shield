@@ -49,9 +49,9 @@ export function ProposalPane({ analysis, clauses }: { analysis: Analysis; clause
       <Block title="Timeline & Milestones">
         <ol className="divide-y divide-border rounded-md border border-border">
           {p.milestones.map((m) => (
-            <li key={m.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 text-sm">
+            <li key={m.label} className="grid gap-1 px-3 py-2.5 text-sm sm:grid-cols-2 sm:gap-4">
               <span className="min-w-0">{m.label}</span>
-              <span className="text-right font-medium">
+              <span className="min-w-0 font-medium sm:text-right">
                 <Marked text={m.when} />
               </span>
             </li>

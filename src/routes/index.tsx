@@ -45,6 +45,29 @@ const STEPS = [
   "Scoring deal risk",
 ];
 
+const MOBILE_TABS: { id: Tab; label: string }[] = [
+  { id: "proposal", label: "Proposal" },
+  { id: "audit", label: "Buyer Audit" },
+  { id: "onepager", label: "One-Pager" },
+];
+
+function TabButton({ label, selected, onSelect }: { label: string; selected: boolean; onSelect: () => void }) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={selected}
+      onClick={onSelect}
+      className={cn(
+        "rounded-sm px-3 py-2 text-sm font-medium",
+        selected ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
 const EMPTY: GenerateInput = { brief: "", consultant: "", budget: "", timeline: "" };
 const MIN_LOADING_MS = 2400;
 
@@ -108,12 +131,6 @@ function Index() {
       .then(() => toast.success("Full proposal copied"))
       .catch(() => toast.error("Copy was blocked by the browser. Use Print / Save as PDF instead."));
   };
-
-  const tabs: { id: Tab; label: string; desktop: string | null }[] = [
-    { id: "proposal", label: "Proposal", desktop: "Proposal + Buyer Audit" },
-    { id: "audit", label: "Buyer Audit", desktop: null },
-    { id: "onepager", label: "One-Pager", desktop: "One-Pager" },
-  ];
 
   return (
     <>
@@ -227,32 +244,26 @@ function Index() {
             <div ref={resultsRef} className="scroll-mt-4 pt-8">
               <div className="sticky top-0 z-10 -mx-4 bg-background/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6">
                 <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
-                  <div role="tablist" aria-label="Results" className="grid grid-cols-3 rounded-md border border-border bg-card p-1 lg:inline-grid lg:grid-cols-2">
-                    {tabs.map((t) => {
-                      const selected = t.id === tab;
-                      const desktopSelected = t.id === "onepager" ? tab === "onepager" : tab !== "onepager";
-                      return (
-                        <button
-                          key={t.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={selected}
-                          onClick={() => setTab(t.id)}
-                          className={cn(
-                            "rounded-sm px-3 py-2 text-sm font-medium transition-colors",
-                            selected ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-                            t.desktop === null && "lg:hidden",
-                            t.desktop !== null &&
-                              (desktopSelected
-                                ? "lg:bg-primary lg:text-primary-foreground"
-                                : "lg:bg-transparent lg:text-muted-foreground"),
-                          )}
-                        >
-                          <span className="lg:hidden">{t.label}</span>
-                          <span className="hidden lg:inline">{t.desktop}</span>
-                        </button>
-                      );
-                    })}
+                  <div
+                    role="tablist"
+                    aria-label="Results"
+                    className="grid grid-cols-3 rounded-md border border-border bg-card p-1 lg:hidden"
+                  >
+                    {MOBILE_TABS.map((t) => (
+                      <TabButton key={t.id} label={t.label} selected={tab === t.id} onSelect={() => setTab(t.id)} />
+                    ))}
+                  </div>
+                  <div
+                    role="tablist"
+                    aria-label="Results"
+                    className="hidden grid-cols-2 rounded-md border border-border bg-card p-1 lg:inline-grid"
+                  >
+                    <TabButton
+                      label="Proposal + Buyer Audit"
+                      selected={tab !== "onepager"}
+                      onSelect={() => setTab("proposal")}
+                    />
+                    <TabButton label="One-Pager" selected={tab === "onepager"} onSelect={() => setTab("onepager")} />
                   </div>
                   <p className="hidden text-right font-mono text-[11px] uppercase tracking-wider text-muted-foreground lg:block">
                     {analysis.source === "ai" ? "AI analysis" : "Built-in analysis engine"}
