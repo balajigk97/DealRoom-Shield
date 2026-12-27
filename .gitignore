@@ -20,6 +20,9 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Local Loom voice narration agent & audio clips (not part of web app)
+loom-voice/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
