@@ -76,17 +76,28 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "DealRoom Shield — Adversarial Proposal Generator" },
-      { name: "description", content: "Turn a messy client brief into a scoped proposal and a hostile buyer audit that flags scope-creep traps before you send it." },
+      {
+        name: "description",
+        content:
+          "Turn a messy client brief into a scoped proposal and a hostile buyer audit that flags scope-creep traps before you send it.",
+      },
+      { name: "application-name", content: "DealRoom Shield" },
+      { name: "theme-color", content: "#161c2c" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "DealRoom Shield" },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "DealRoom Shield — Adversarial Proposal Generator" },
-      { property: "og:description", content: "Turn a messy client brief into a scoped proposal and a hostile buyer audit that flags scope-creep traps before you send it." },
+      {
+        property: "og:description",
+        content:
+          "Turn a messy client brief into a scoped proposal and a hostile buyer audit that flags scope-creep traps before you send it.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -96,7 +107,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

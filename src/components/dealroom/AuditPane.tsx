@@ -1,22 +1,33 @@
 import { ArrowDown } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { formatTrapExposure, riskLevel } from "@/lib/dealroom/risk";
+import { getPersonaMeta, type Analysis } from "@/lib/dealroom/types";
 import { cn } from "@/lib/utils";
-import { riskLevel } from "@/lib/dealroom/risk";
-import type { Analysis } from "@/lib/dealroom/types";
 import { BAR_TONE, Eyebrow, Panel, RiskBadge } from "./bits";
+import { RiskAnalytics } from "./RiskAnalytics";
 
 interface Props {
   analysis: Analysis;
   score: number;
   activeIds: string[];
+  resolvedGapCount: number;
+  highlightedTrapId: string | null;
   onToggle: (id: string, on: boolean) => void;
 }
 
-export function AuditPane({ analysis, score, activeIds, onToggle }: Props) {
+export function AuditPane({
+  analysis,
+  score,
+  activeIds,
+  resolvedGapCount,
+  highlightedTrapId,
+  onToggle,
+}: Props) {
   const { audit } = analysis;
   const level = riskLevel(score);
   const drop = audit.riskScore - score;
+  const personaMeta = getPersonaMeta(analysis.persona);
 
   return (
     <div className="space-y-4">
@@ -25,7 +36,7 @@ export function AuditPane({ analysis, score, activeIds, onToggle }: Props) {
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
-                Hostile Buyer Audit
+                Hostile Buyer Audit · {personaMeta.shortLabel}
               </p>
               <h2 className="mt-1 text-lg font-semibold tracking-tight">Overall Deal Risk Score</h2>
             </div>
@@ -53,9 +64,19 @@ export function AuditPane({ analysis, score, activeIds, onToggle }: Props) {
               style={{ width: `${score}%` }}
             />
           </div>
-          <p className="mt-3 text-xs text-ink-muted">Switch on a protective clause below to lower the score.</p>
+          <p className="mt-3 text-xs text-ink-muted">
+            Switch on protective clauses below or click amber placeholders in the proposal to drop your risk.
+          </p>
         </div>
       </Panel>
+
+      <RiskAnalytics
+        baseScore={audit.riskScore}
+        budget={analysis.detectedBudget}
+        traps={audit.traps}
+        activeIds={activeIds}
+        resolvedGapCount={resolvedGapCount}
+      />
 
       <Panel>
         <header className="border-b border-border px-5 py-4 sm:px-6">
@@ -64,13 +85,30 @@ export function AuditPane({ analysis, score, activeIds, onToggle }: Props) {
         <ul className="divide-y divide-border">
           {audit.traps.map((trap, i) => {
             const on = activeIds.includes(trap.id);
+            const focused = highlightedTrapId === trap.id;
             return (
-              <li key={trap.id} className="px-5 py-5 sm:px-6">
+              <li
+                key={trap.id}
+                id={`audit-${trap.id}`}
+                className={cn(
+                  "scroll-mt-24 px-5 py-5 transition-colors sm:px-6",
+                  focused && "bg-risk-medium-soft/45",
+                )}
+              >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-                  <h3 className="min-w-0 text-sm font-semibold">
-                    <span className="mr-2 font-mono text-muted-foreground">0{i + 1}</span>
-                    {trap.area}
-                  </h3>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold">
+                      <span className="mr-2 font-mono text-muted-foreground">0{i + 1}</span>
+                      {trap.area}
+                    </h3>
+                    <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                      {on ? (
+                        <span className="text-risk-low">Exposure shielded · {formatTrapExposure(analysis.detectedBudget, trap)}</span>
+                      ) : (
+                        <span className="text-risk-high">{formatTrapExposure(analysis.detectedBudget, trap)}</span>
+                      )}
+                    </p>
+                  </div>
                   <RiskBadge level={trap.severity} />
                 </div>
                 <blockquote className="mt-3 border-l-2 border-primary/40 bg-muted/60 px-3 py-2 text-sm italic leading-relaxed text-foreground/80">
@@ -111,7 +149,7 @@ export function AuditPane({ analysis, score, activeIds, onToggle }: Props) {
 
       <Panel>
         <header className="border-b border-border px-5 py-4 sm:px-6">
-          <Eyebrow>Likely CFO / Buyer Pricing Objections</Eyebrow>
+          <Eyebrow>Likely {personaMeta.shortLabel} Objections</Eyebrow>
         </header>
         <ul className="divide-y divide-border">
           {audit.objections.map((o) => (

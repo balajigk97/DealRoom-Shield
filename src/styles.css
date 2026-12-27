@@ -198,6 +198,10 @@
   animation: clause-in 0.5s ease-out;
 }
 
+@utility pwa-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 @media print {
   body {
     background-color: white;
