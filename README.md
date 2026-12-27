@@ -6,6 +6,7 @@ An adversarial proposal generator and negotiation war-room for freelancers and s
 
 - **Live App:** https://deal-scope-shield.lovable.app/
 - **5-Minute Demo (Loom):** https://www.loom.com/share/b0edf0441c5f4d48a08c0dd157a9cfca
+- **Product Plan & Build Spec:** https://docs.google.com/document/d/1L2DtjJ_gWsu7SdtfphXjx7ed7-8YKolahMW-ZP-yqLM/edit?usp=sharing
 
 ---
 
